@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CachyOS Optimizations & Local AI Workspace</title>
+  <meta name="description" content="Technical documentation and configuration hub for setting up CachyOS, Ollama, and Nous Research Hermes Agent. Optimize hardware schedulers, memory parameters, and GPU settings.">
+  
+  <!-- Google Fonts: Inter (UI), JetBrains Mono (Terminal/Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="main-header">
+    <div class="header-container">
+      <div class="brand">
+        <!-- SVG Lightning Bolt Icon -->
+        <svg class="brand-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <span class="brand-name">cachy<span class="text-dim">.</span><span class="accent-text">hermes</span></span>
+      </div>
+      <nav class="desktop-nav">
+        <a href="#configurator">Configurator</a>
+        <a href="#why-cachy">Architecture</a>
+        <a href="#gaming">Benchmarks</a>
+        <a href="#tuning">System Tuning</a>
+        <a href="#vm-setup">Windows VM</a>
+        <a href="#skills">Agent Skills</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="header-actions">
+        <a href="https://github.com/NishantJLU/a-collection-of-tweaks-and-notes-from-my-cachyos-journey" target="_blank" class="github-btn" rel="noreferrer">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+          </svg>
+          <span>Repository</span>
+        </a>
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Command Center -->
+  <section class="hero-section">
+    <div class="hero-container">
+      <div class="badge-row">
+        <span class="badge">Linux 7.0-bore</span>
+        <span class="badge">Ollama 0.30</span>
+        <span class="badge">Hermes v0.17</span>
+      </div>
+      <h1 class="hero-title">High-Performance Linux<br>for <span class="gradient-text">Local Autonomous AI.</span></h1>
+      <p class="hero-subtitle">
+        Deploy Nous Research Hermes Agent on CachyOS. Harness custom hardware instruction sets, optimized CPU schedulers, and zero-overhead GPU acceleration configurations.
+      </p>
+
+      <!-- System Configurator Widget -->
+      <div id="configurator" class="configurator-card">
+        <div class="config-grid">
+          <!-- Inputs panel -->
+          <div class="config-inputs">
+            <h3>Interactive Setup Configurator</h3>
+            <p class="config-desc">Generate optimized script components and performance expectations dynamically based on your host hardware configuration.</p>
+            
+            <div class="form-group">
+              <label>GPU Vendor Architecture</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="gpu" value="nvidia" checked>
+                  <span>NVIDIA (CUDA)</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="gpu" value="amd">
+                  <span>AMD (ROCm)</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="gpu" value="intel">
+                  <span>Intel (iGPU/Arc)</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="gpu" value="cpu">
+                  <span>CPU Only</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Processor Instruction Set</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="cpu" value="v3" checked>
+                  <span>x86-64-v3 (AVX2)</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="cpu" value="v4">
+                  <span>x86-64-v4 (AVX512)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Primary System Workload</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="workload" value="ai" checked>
+                  <span>AI Inference</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="workload" value="gaming">
+                  <span>Gaming Focus</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="workload" value="balanced">
+                  <span>Balanced Desktop</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Outputs panel -->
+          <div class="config-outputs">
+            <div class="output-metric-row">
+              <div class="metric-card">
+                <span class="metric-val" id="metric-latency">-15%</span>
+                <span class="metric-label">Estimated Latency Reduction</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-val" id="metric-perf">+12%</span>
+                <span class="metric-label">Inference Throughput Boost</span>
+              </div>
+            </div>
+
+            <div class="console-box">
+              <div class="console-header">
+                <span>Custom Target Configuration Shell Script</span>
+                <button class="console-copy-btn" id="config-copy-btn">Copy Script</button>
+              </div>
+              <pre><code id="config-code"># Initializing NVIDIA configuration...</code></pre>
+            </div>
+            
+            <div class="config-instructions" id="config-notes">
+              Select variables to render tailored instructions...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bento Grid & Documentation Layout -->
+  <div class="main-layout-container">
+    
+    <!-- Sidebar navigation -->
+    <aside class="sidebar-nav">
+      <div class="sidebar-sticky">
+        <h3>Architecture &amp; Docs</h3>
+        <ul>
+          <li><a href="#why-cachy" class="sidebar-link active">OS Core Advantages</a></li>
+          <li><a href="#gaming" class="sidebar-link">Gaming Benchmarks</a></li>
+          <li><a href="#tuning" class="sidebar-link">Advanced Performance Tuning</a></li>
+          <li><a href="#vm-setup" class="sidebar-link">Windows VM (QEMU)</a></li>
+          <li><a href="#maintenance" class="sidebar-link">Maintenance &amp; Snapshot Recovery</a></li>
+          <li><a href="#skills" class="sidebar-link">Custom Agent Skills</a></li>
+          <li><a href="#faq" class="sidebar-link">Troubleshooting FAQ</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content-body">
+
+      <!-- Section: Why CachyOS (Bento Layout) -->
+      <section id="why-cachy" class="content-section">
+        <h2>OS Architecture <span class="heading-accent">Why CachyOS for Local AI?</span></h2>
+        <p>
+          Generic distributions compile binaries to support older processors, leaving computational potential on the table. CachyOS optimizes every subsystem to leverage the hardware capabilities of modern silicon.
+        </p>
+
+        <!-- Bento Grid Structure -->
+        <div class="bento-grid">
+          <!-- Large featured item: x86 compilation -->
+          <div class="bento-item bento-large">
+            <div class="bento-icon-wrapper">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect><rect x="6" y="6" width="12" height="12"></rect><line x1="9" y1="1" x2="9" y2="2"></line><line x1="15" y1="1" x2="15" y2="2"></line><line x1="9" y1="22" x2="9" y2="23"></line><line x1="15" y1="22" x2="15" y2="23"></line><line x1="22" y1="9" x2="23" y2="9"></line><line x1="22" y1="15" x2="23" y2="15"></line><line x1="0" y1="9" x2="1" y2="9"></line><line x1="0" y1="15" x2="1" y2="15"></line></svg>
+            </div>
+            <h3>x86-64-v3/v4 Target Execution</h3>
+            <p>
+              By rebuilding its package tree with `-O3` and CPU-specific flags (e.g., AVX-512, FMA, AVX2), CachyOS processes matrix-heavy neural network operations and system calls without legacy emulation delays.
+            </p>
+          </div>
+
+          <!-- Small item: Schedulers -->
+          <div class="bento-item">
+            <div class="bento-icon-wrapper">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </div>
+            <h3>BORE CPU Scheduler</h3>
+            <p>The BORE kernel optimizes interactive process priority dynamically, preventing GUI lag even when local LLM tasks occupy all threads.</p>
+          </div>
+
+          <!-- Small item: ZRAM -->
+          <div class="bento-item">
+            <div class="bento-icon-wrapper">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </div>
+            <h3>Transparent RAM Compression</h3>
+            <p>ZRAM configured with ZSTD swaps memory pools in real-time. Overflowing local model sizes will not trigger immediate hard disk stalls.</p>
+          </div>
+
+          <!-- Long horizontal item: RAM footprints -->
+          <div class="bento-item bento-wide">
+            <div class="bento-icon-wrapper">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div>
+              <h3>Under 1.5 GB Boot Overhead</h3>
+              <p>Minimal kernel packaging leaves more available VRAM and RAM for parameter caching. Load 8B models comfortably alongside standard desktop application workloads.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Benchmarks -->
+      <section id="gaming" class="content-section">
+        <h2>Performance Benchmarks <span class="heading-accent">Gaming Framework Analysis</span></h2>
+        <p>
+          Telemetry removal, compiler optimizations, and CPU scheduling profiles result in a higher, more stable frame output.
+        </p>
+
+        <!-- Structured Benchmark Table -->
+        <div class="table-card">
+          <div class="benchmark-table">
+            <div class="table-header-grid">
+              <div>Title (1080p High)</div>
+              <div>Windows 11 Avg</div>
+              <div>CachyOS Avg</div>
+              <div>Net Gain</div>
+            </div>
+            <div class="table-row-grid">
+              <div class="title-cell">Cyberpunk 2077</div>
+              <div>58 FPS</div>
+              <div class="accent-cell">64 FPS</div>
+              <div class="pct-cell">+10.3%</div>
+            </div>
+            <div class="table-row-grid">
+              <div class="title-cell">God of War Ragnarok</div>
+              <div>72 FPS</div>
+              <div class="accent-cell">78 FPS</div>
+              <div class="pct-cell">+8.3%</div>
+            </div>
+            <div class="table-row-grid">
+              <div class="title-cell">Counter-Strike 2 (CS2)</div>
+              <div>240 FPS</div>
+              <div class="accent-cell">260 FPS</div>
+              <div class="pct-cell">+8.3%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Benchmark Graph -->
+        <div class="dashboard-graph-card">
+          <div class="graph-header">
+            <h3>Relative Gaming Output</h3>
+            <span class="graph-legend"><span class="legend-dot color-cachy"></span>CachyOS vs <span class="legend-dot color-win"></span>Windows</span>
+          </div>
+          <div class="svg-container">
+            <img src="assets/fps_benchmark_graph.svg" alt="Gaming Frame Rate Comparison" class="svg-img">
+          </div>
+        </div>
+
+        <div class="info-alert info-tip">
+          <div class="alert-header">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="alert-icon"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span>Telemetry &amp; Monitor Toolchain</span>
+          </div>
+          <p>Deploy compatibility rendering layers, thread optimizers, and resource dashboards with: <code>sudo pacman -S proton-cachyos gamemode mangohud</code></p>
+        </div>
+      </section>
+
+      <!-- Section: Advanced Tuning (Clean Modern Stack) -->
+      <section id="tuning" class="content-section">
+        <h2>System-Level Tuning <span class="heading-accent">Optimizations for Large Model Loads</span></h2>
+        <p>Apply kernel and system variables to configure high-throughput local inference pipelines.</p>
+
+        <div class="settings-list">
+          
+          <div class="settings-row">
+            <div class="settings-meta">
+              <h4>Virtual Memory Map Increase</h4>
+              <span class="settings-tag">Virtual Memory</span>
+            </div>
+            <div class="settings-details">
+              <p>Prevents allocation limits inside GGUF memory-mapped execution arrays (such as <code>llama.cpp</code> or Ollama) when handling massive weights structures:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>/etc/sysctl.d/99-ai-optimizations.conf</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code>vm.max_map_count=2097152</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-meta">
+              <h4>Swappiness Threshold</h4>
+              <span class="settings-tag">Disk I/O</span>
+            </div>
+            <div class="settings-details">
+              <p>Prevents system swap page flushes to slower storage sectors. Forces operational data pages to remain inside physical RAM:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>/etc/sysctl.d/99-ai-optimizations.conf</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code>vm.swappiness=10</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-meta">
+              <h4>Ollama Parallel Concurrency</h4>
+              <span class="settings-tag">Concurrency</span>
+            </div>
+            <div class="settings-details">
+              <p>Configure Ollama systemd service to run up to 2 parallel model queries concurrently:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Systemd Service Override</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code># Run: sudo systemctl edit ollama.service
+# Add these lines:
+[Service]
+Environment="OLLAMA_NUM_PARALLEL=2"</code></pre>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Section: Windows VM Manager Setup -->
+      <section id="vm-setup" class="content-section">
+        <h2>Windows on Virt-Manager <span class="heading-accent">QEMU/KVM Near-Native Performance</span></h2>
+        <p>Configure a high-performance Windows virtual machine on CachyOS using QEMU, KVM, and Virt-Manager, bypassing the heavy overhead of standard virtualization tools.</p>
+
+        <div class="steps-timeline">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h3>Install Virt-Manager Toolchain</h3>
+              <p>Install the required virtualization packages, networking drivers, and the VirtIO drivers ISO for Windows systems:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Terminal Command</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code>sudo pacman -S qemu-full virt-manager libvirt dnsmasq iptables-nft virtio-win</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h3>Enable Service Daemon &amp; Permissions</h3>
+              <p>Add your user account to the <code>libvirt</code> group to grant permission to configure hypervisor configurations, then enable the startup daemon:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Terminal Command</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code>sudo usermod -aG libvirt $USER
+sudo systemctl enable --now libvirtd.service</code></pre>
+              </div>
+              <div class="info-alert info-tip" style="margin-top: 1rem;">
+                <div class="alert-header">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="alert-icon"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  <span>Re-login Required</span>
+                </div>
+                <p>You must log out of your desktop session and log back in (or reboot) for your user account's new group memberships to register.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h3>Virtual Machine Initialization Settings</h3>
+              <p>Create a new VM in Virt-Manager. During setup, configure the hardware options below to maximize performance and meet Windows 11 system requirements:</p>
+              <ul>
+                <li><strong>System Firmware:</strong> Select <code>UEFI (OVMF)</code> instead of legacy BIOS to enable Secure Boot.</li>
+                <li><strong>Virtual Disk Bus:</strong> Set the storage disk type to <code>VirtIO</code> instead of IDE/SATA.</li>
+                <li><strong>Network Device:</strong> Set the device model type to <code>virtio</code> to enable virtual 10Gbps connectivity.</li>
+                <li><strong>TPM Hardware:</strong> Add a TPM hardware device. Set model to <code>TIS</code>, type to <code>Emulator</code>, and version to <code>2.0</code>.</li>
+                <li><strong>Mount Drivers ISO:</strong> Add a secondary CDROM hardware unit pointing to the VirtIO drivers file: <code>/usr/share/virtio/virtio-win.iso</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Maintenance & Snapshots -->
+      <section id="maintenance" class="content-section">
+        <h2>Maintenance &amp; Snapshot Recovery <span class="heading-accent">Rolling Release Safety</span></h2>
+        <p>Ensure data integrity of your Arch-based setup before running full system upgrades.</p>
+
+        <div class="maintenance-grid">
+          <div class="bento-item">
+            <div class="bento-icon-wrapper">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </div>
+            <h3>Pacman Clean &amp; Orphan Prune</h3>
+            <p>Keep your root partition lean. Remove unneeded package cache entries and drop orphan packages:</p>
+            <div class="code-box">
+              <pre><code>sudo pacman -Rns $(pacman -Qtdq)
+sudo paccache -r</code></pre>
+            </div>
+          </div>
+
+          <div class="bento-item">
+            <div class="bento-icon-wrapper">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 6v6l4 2"></path></svg>
+            </div>
+            <h3>BTRFS subvolume Snapshots</h3>
+            <p>Leverage the speed of BTRFS copy-on-write subvolumes. Generate a system restore point instantly:</p>
+            <div class="code-box">
+              <pre><code>sudo pacman -S timeshift
+sudo timeshift --create --comments "Pre-upgrade snapshot"</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Custom Skills -->
+      <section id="skills" class="content-section">
+        <h2>Custom Agent Skills <span class="heading-accent">Nous Hermes Extensions</span></h2>
+        <p>Integrate these custom capability descriptors to enable Hermes Agent to parse hardware configuration structures and system workloads directly.</p>
+
+        <div class="skills-showcase">
+          <!-- Skill 1 -->
+          <div class="skill-card-v2">
+            <div class="skill-card-title-row">
+              <div class="skill-badge-container">
+                <span class="skill-indicator-pill">System Info</span>
+                <h3>cachyos_system_info</h3>
+              </div>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" class="skill-card-svg"><rect x="3" y="4" width="18" height="16" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="13" x2="13" y2="13"></line><line x1="9" y1="17" x2="11" y2="17"></line></svg>
+            </div>
+            <p class="skill-text">Inspects the host kernel configuration structure, network BBR configuration, active CPU scaling governor, and mount parameters.</p>
+            
+            <div class="skill-triggers">
+              <h5>Trigger Phrases</h5>
+              <div class="trigger-labels">
+                <span>"Check CachyOS system performance profile"</span>
+                <span>"Verify active kernel scheduler"</span>
+              </div>
+            </div>
+
+            <div class="skill-actions">
+              <h5>Target Script Components</h5>
+              <code>uname -r</code>
+              <code>cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor</code>
+              <code>sysctl net.ipv4.tcp_congestion_control</code>
+            </div>
+          </div>
+
+          <!-- Skill 2 -->
+          <div class="skill-card-v2">
+            <div class="skill-card-title-row">
+              <div class="skill-badge-container">
+                <span class="skill-indicator-pill">Telemetry</span>
+                <h3>system_monitoring</h3>
+              </div>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" class="skill-card-svg"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            </div>
+            <p class="skill-text">Tracks execution footprints across RAM memory channels, CPU thread workloads, active swap pools, and GPU performance profiles.</p>
+            
+            <div class="skill-triggers">
+              <h5>Trigger Phrases</h5>
+              <div class="trigger-labels">
+                <span>"Show my system resource usage"</span>
+                <span>"Is my GPU currently utilized by Ollama?"</span>
+              </div>
+            </div>
+
+            <div class="skill-actions">
+              <h5>Target Script Components</h5>
+              <code>free -h</code>
+              <code>nvidia-smi --query-gpu=utilization.gpu...</code>
+              <code>pgrep -fl ollama</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-alert info-tip">
+          <div class="alert-header">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="alert-icon"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span>Skill Registration Details</span>
+          </div>
+          <p>Copy the skill packages into the local Hermes workspace configuration tree: <code>cp -r skills/* ~/.hermes/skills/</code></p>
+        </div>
+      </section>
+
+      <!-- Section: FAQ -->
+      <section id="faq" class="content-section">
+        <h2>Troubleshooting &amp; FAQ <span class="heading-accent">System Architecture Guides</span></h2>
+        
+        <div class="faq-holder">
+          
+          <div class="faq-block">
+            <button class="faq-trigger">
+              <span>What is the recovery path for a black screen after running system updates?</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-body">
+              <div>
+                <p>This indicates the graphics driver DKMS compile step failed to bind modules against the new kernel version during update. Run the virtual terminal layout (<code>Ctrl + Alt + F3</code>), log in, and execute:</p>
+                <div class="code-box">
+                  <pre><code>sudo pacman -Syu
+sudo mkinitcpio -P
+sudo reboot</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-block">
+            <button class="faq-trigger">
+              <span>Why is the local Hermes Agent timing out on Ollama request returns?</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-body">
+              <div>
+                <p>Under heavy local computation, large models can take longer to evaluate context tokens, causing the HTTP request to timeout. Expand your configuration timeouts using the Hermes CLI client:</p>
+                <div class="code-box">
+                  <pre><code>hermes config set HERMES_API_TIMEOUT 1800</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-block">
+            <button class="faq-trigger">
+              <span>Ollama process runs entirely on host CPU, leaving the GPU idle. How to solve?</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-body">
+              <div>
+                <p>The Ollama server is unable to communicate with your graphic drivers. Verify the following:</p>
+                <ol>
+                  <li>Ensure the correct driver-specific package is installed: <code>ollama-cuda</code>, <code>ollama-rocm</code>, or <code>ollama-vulkan</code>.</li>
+                  <li>Ensure your user is in the correct group arrays: <code>sudo usermod -aG video,render $USER</code>.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-block">
+            <button class="faq-trigger">
+              <span>Windows installer does not detect any storage drive during VM setup. How to fix?</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-body">
+              <div>
+                <p>Windows does not contain the VirtIO SCSI controller drivers natively on its installer image. During disk partition selection:</p>
+                <ol>
+                  <li>Click <strong>Load Driver</strong> and then click <strong>Browse</strong>.</li>
+                  <li>Expand the mounted VirtIO Win CDROM drive and navigate to <code>viostor/w11/amd64</code> (or matching OS folder).</li>
+                  <li>Select the VirtIO SCSI driver from the list. The virtual disk will now display in the partitioning menu.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-block">
+            <button class="faq-trigger">
+              <span>"This PC can't run Windows 11" system validation error inside Virt-Manager. How to bypass?</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-body">
+              <div>
+                <p>Windows 11 requires a Virtual TPM 2.0 device and UEFI secure boot active. In the VM configuration details panel:</p>
+                <ol>
+                  <li>Go to <strong>Overview</strong> -> set the firmware option to <code>UEFI (OVMF)</code> (secure boot variant).</li>
+                  <li>Click <strong>Add Hardware</strong> (bottom left corner) -> select <strong>TPM</strong>.</li>
+                  <li>Configure parameters: Device Type = <code>Emulator</code>, Model = <code>TIS</code>, Version = <code>2.0</code>. Click Finish.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-block">
+            <button class="faq-trigger">
+              <span>No network adapter or ethernet internet connection detected inside the VM. How to fix?</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-body">
+              <div>
+                <p>The VirtIO virtual network driver needs to be loaded manually in Windows. Inside the guest VM OS:</p>
+                <ol>
+                  <li>Open <strong>Device Manager</strong> (right-click Start menu).</li>
+                  <li>Locate the Ethernet Controller displaying a yellow warning tag.</li>
+                  <li>Right-click -> select <strong>Update Driver</strong> -> choose <strong>Browse my computer for drivers</strong>.</li>
+                  <li>Point the search path to your mounted VirtIO drivers CDROM drive (or specifically directory <code>NetKVM/w11/amd64</code>) and click Next.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-block">
+            <button class="faq-trigger">
+              <span>Error: "Failed to connect to socket libvirt-sock: Permission denied" when starting Virt-Manager. How to fix?</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-body">
+              <div>
+                <p>Your local user account lacks system permissions to interface with the virtualization sockets. Resolve with these commands:</p>
+                <div class="code-box">
+                  <pre><code># Add active user to libvirt group
+sudo usermod -aG libvirt $USER
+
+# Restart libvirtd service
+sudo systemctl restart libvirtd</code></pre>
+                </div>
+                <p>Note: Reload your shell environment or run <code>newgrp libvirt</code> in your terminal before re-launching Virt-Manager.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-container">
+      <p>&copy; 2026 CachyOS Guide. Compiled with optimization target x86-64-v3/v4.</p>
+      <div class="footer-links">
+        <a href="https://github.com/NishantJLU/a-collection-of-tweaks-and-notes-from-my-cachyos-journey/blob/main/LICENSE" target="_blank" rel="noreferrer">License</a>
+        <a href="https://github.com/NishantJLU/a-collection-of-tweaks-and-notes-from-my-cachyos-journey/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">Contributing</a>
+        <a href="#configurator">Configurator</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script -->
+  <script src="app.js"></script>
+</body>
+</html>
