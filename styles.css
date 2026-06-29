@@ -1250,6 +1250,62 @@ body {
   color: var(--text-main);
 }
 
+/* Interactive Documentation Links */
+.learn-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--accent-indigo);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.learn-more-link:hover {
+  color: var(--accent-green);
+}
+
+.learn-more-link svg {
+  transition: transform 0.15s ease;
+}
+
+.learn-more-link:hover svg {
+  transform: translateX(3px);
+}
+
+/* For links that look like small secondary buttons */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-light);
+  padding: 0.4rem 0.85rem;
+  border-radius: 6px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  margin-top: 0.75rem;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--text-muted);
+  color: var(--text-main);
+}
+
+[data-theme="light"] .btn-secondary {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+[data-theme="light"] .btn-secondary:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
 /* Responsive configurations */
 @media (max-width: 1024px) {
   .config-grid {

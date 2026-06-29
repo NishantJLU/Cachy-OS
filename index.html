@@ -205,6 +205,10 @@
             <p>
               By rebuilding its package tree with `-O3` and CPU-specific flags (e.g., AVX-512, FMA, AVX2), CachyOS processes matrix-heavy neural network operations and system calls without legacy emulation delays.
             </p>
+            <a href="https://wiki.cachyos.org/features/optimized_repos/" target="_blank" rel="noreferrer" class="learn-more-link">
+              <span>Optimized Package Guide</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
           </div>
 
           <!-- Small item: Schedulers -->
@@ -214,6 +218,10 @@
             </div>
             <h3>BORE CPU Scheduler</h3>
             <p>The BORE kernel optimizes interactive process priority dynamically, preventing GUI lag even when local LLM tasks occupy all threads.</p>
+            <a href="https://github.com/firelzrd/bore-scheduler" target="_blank" rel="noreferrer" class="learn-more-link">
+              <span>BORE Scheduler Repository</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
           </div>
 
           <!-- Small item: ZRAM -->
@@ -223,6 +231,10 @@
             </div>
             <h3>Transparent RAM Compression</h3>
             <p>ZRAM configured with ZSTD swaps memory pools in real-time. Overflowing local model sizes will not trigger immediate hard disk stalls.</p>
+            <a href="https://wiki.archlinux.org/title/Improving_performance#Zram_or_zswap" target="_blank" rel="noreferrer" class="learn-more-link">
+              <span>ZRAM Setup Documentation</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
           </div>
 
           <!-- Long horizontal item: RAM footprints -->
@@ -233,6 +245,10 @@
             <div>
               <h3>Under 1.5 GB Boot Overhead</h3>
               <p>Minimal kernel packaging leaves more available VRAM and RAM for parameter caching. Load 8B models comfortably alongside standard desktop application workloads.</p>
+              <a href="https://wiki.cachyos.org/features/kernel/" target="_blank" rel="noreferrer" class="learn-more-link">
+                <span>Compare CachyOS Kernels</span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </a>
             </div>
           </div>
         </div>
@@ -292,6 +308,14 @@
             <span>Telemetry &amp; Monitor Toolchain</span>
           </div>
           <p>Deploy compatibility rendering layers, thread optimizers, and resource dashboards with: <code>sudo pacman -S proton-cachyos gamemode mangohud</code></p>
+          <div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="https://wiki.cachyos.org/configuration/gaming/" target="_blank" rel="noreferrer" class="btn-secondary">
+              <span>Gaming Settings Guide</span>
+            </a>
+            <a href="https://github.com/flightlessmango/MangoHud" target="_blank" rel="noreferrer" class="btn-secondary">
+              <span>MangoHud Repository</span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -306,6 +330,12 @@
             <div class="settings-meta">
               <h4>Virtual Memory Map Increase</h4>
               <span class="settings-tag">Virtual Memory</span>
+              <div>
+                <a href="https://wiki.archlinux.org/title/Sysctl" target="_blank" rel="noreferrer" class="learn-more-link">
+                  <span>Sysctl Docs</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+              </div>
             </div>
             <div class="settings-details">
               <p>Prevents allocation limits inside GGUF memory-mapped execution arrays (such as <code>llama.cpp</code> or Ollama) when handling massive weights structures:</p>
@@ -323,6 +353,12 @@
             <div class="settings-meta">
               <h4>Swappiness Threshold</h4>
               <span class="settings-tag">Disk I/O</span>
+              <div>
+                <a href="https://wiki.archlinux.org/title/Swap#Swappiness" target="_blank" rel="noreferrer" class="learn-more-link">
+                  <span>Swap Wiki</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+              </div>
             </div>
             <div class="settings-details">
               <p>Prevents system swap page flushes to slower storage sectors. Forces operational data pages to remain inside physical RAM:</p>
@@ -340,6 +376,12 @@
             <div class="settings-meta">
               <h4>Ollama Parallel Concurrency</h4>
               <span class="settings-tag">Concurrency</span>
+              <div>
+                <a href="https://github.com/ollama/ollama/blob/main/docs/faq.mdx" target="_blank" rel="noreferrer" class="learn-more-link">
+                  <span>Ollama FAQ</span>
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+              </div>
             </div>
             <div class="settings-details">
               <p>Configure Ollama systemd service to run up to 2 parallel model queries concurrently:</p>
@@ -377,6 +419,10 @@ Environment="OLLAMA_NUM_PARALLEL=2"</code></pre>
                 </div>
                 <pre><code>sudo pacman -S qemu-full virt-manager libvirt dnsmasq iptables-nft virtio-win</code></pre>
               </div>
+              <a href="https://wiki.archlinux.org/title/Libvirt" target="_blank" rel="noreferrer" class="learn-more-link">
+                <span>Arch Wiki Libvirt Setup</span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </a>
             </div>
           </div>
 
@@ -415,6 +461,10 @@ sudo systemctl enable --now libvirtd.service</code></pre>
                 <li><strong>TPM Hardware:</strong> Add a TPM hardware device. Set model to <code>TIS</code>, type to <code>Emulator</code>, and version to <code>2.0</code>.</li>
                 <li><strong>Mount Drivers ISO:</strong> Add a secondary CDROM hardware unit pointing to the VirtIO drivers file: <code>/usr/share/virtio/virtio-win.iso</code>.</li>
               </ul>
+              <a href="https://github.com/virtio-win/virtio-win-pkg-scripts" target="_blank" rel="noreferrer" class="learn-more-link">
+                <span>Fedora VirtIO-win Documentation</span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </a>
             </div>
           </div>
         </div>
@@ -436,6 +486,10 @@ sudo systemctl enable --now libvirtd.service</code></pre>
               <pre><code>sudo pacman -Rns $(pacman -Qtdq)
 sudo paccache -r</code></pre>
             </div>
+            <a href="https://wiki.archlinux.org/title/Pacman" target="_blank" rel="noreferrer" class="learn-more-link">
+              <span>Pacman Maintenance Wiki</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
           </div>
 
           <div class="bento-item">
@@ -448,6 +502,10 @@ sudo paccache -r</code></pre>
               <pre><code>sudo pacman -S timeshift
 sudo timeshift --create --comments "Pre-upgrade snapshot"</code></pre>
             </div>
+            <a href="https://github.com/linuxmint/timeshift" target="_blank" rel="noreferrer" class="learn-more-link">
+              <span>Timeshift Documentation</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
           </div>
         </div>
       </section>
@@ -519,6 +577,11 @@ sudo timeshift --create --comments "Pre-upgrade snapshot"</code></pre>
             <span>Skill Registration Details</span>
           </div>
           <p>Copy the skill packages into the local Hermes workspace configuration tree: <code>cp -r skills/* ~/.hermes/skills/</code></p>
+          <div style="margin-top: 0.75rem;">
+            <a href="https://github.com/NousResearch/Hermes-Agent" target="_blank" rel="noreferrer" class="btn-secondary">
+              <span>Nous Hermes Agent Repository</span>
+            </a>
+          </div>
         </div>
       </section>
 
