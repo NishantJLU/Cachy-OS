@@ -14,7 +14,7 @@
   <!-- Stylesheet -->
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-theme="light">
 
   <!-- Navigation Bar -->
   <header class="main-header">
@@ -28,11 +28,9 @@
       </div>
       <nav class="desktop-nav">
         <a href="#configurator">Configurator</a>
-        <a href="#why-cachy">Architecture</a>
-        <a href="#gaming">Benchmarks</a>
+        <a href="#vram-calculator">VRAM Calculator</a>
         <a href="#tuning">System Tuning</a>
-        <a href="#vm-setup">Windows VM</a>
-        <a href="#skills">Agent Skills</a>
+        <a href="#docker-setup">Docker Containers</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="header-actions">
@@ -151,7 +149,10 @@
             <div class="console-box">
               <div class="console-header">
                 <span>Custom Target Configuration Shell Script</span>
-                <button class="console-copy-btn" id="config-copy-btn">Copy Script</button>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="console-copy-btn" id="config-copy-btn">Copy Script</button>
+                  <button class="console-copy-btn" id="config-download-btn">Download</button>
+                </div>
               </div>
               <pre><code id="config-code"># Initializing NVIDIA configuration...</code></pre>
             </div>
@@ -175,12 +176,18 @@
         <ul>
           <li><a href="#why-cachy" class="sidebar-link active">OS Core Advantages</a></li>
           <li><a href="#gaming" class="sidebar-link">Gaming Benchmarks</a></li>
+          <li><a href="#vram-calculator" class="sidebar-link">VRAM &amp; Context Calculator</a></li>
           <li><a href="#tuning" class="sidebar-link">Advanced Performance Tuning</a></li>
+          <li><a href="#multi-gpu" class="sidebar-link">Multi-GPU &amp; Context Tuning</a></li>
           <li><a href="#vm-setup" class="sidebar-link">Windows VM (QEMU)</a></li>
-          <li><a href="#maintenance" class="sidebar-link">Maintenance &amp; Snapshot Recovery</a></li>
+          <li><a href="#docker-setup" class="sidebar-link">Docker GPU Containers</a></li>
+          <li><a href="#audio-tuning" class="sidebar-link">Low-Latency Audio (PipeWire)</a></li>
+          <li><a href="#iso-builder" class="sidebar-link">Custom ISO Profile Builder</a></li>
+          <li><a href="#maintenance" class="sidebar-link">Maintenance &amp; Snapshots</a></li>
           <li><a href="#skills" class="sidebar-link">Custom Agent Skills</a></li>
           <li><a href="#faq" class="sidebar-link">Troubleshooting FAQ</a></li>
         </ul>
+        <div class="sidebar-active-indicator" id="sidebar-indicator"></div>
       </div>
     </aside>
 
@@ -298,7 +305,52 @@
             <span class="graph-legend"><span class="legend-dot color-cachy"></span>CachyOS vs <span class="legend-dot color-win"></span>Windows</span>
           </div>
           <div class="svg-container">
-            <img src="assets/fps_benchmark_graph.svg" alt="Gaming Frame Rate Comparison" class="svg-img">
+            <!-- Native Interactive SVG Bar Chart -->
+            <svg class="interactive-chart-svg" viewBox="0 0 600 270" width="100%" height="100%">
+              <!-- Grid Lines -->
+              <line x1="50" y1="40" x2="550" y2="40" stroke="var(--border-light)" stroke-dasharray="4" />
+              <line x1="50" y1="110" x2="550" y2="110" stroke="var(--border-light)" stroke-dasharray="4" />
+              <line x1="50" y1="180" x2="550" y2="180" stroke="var(--border-light)" stroke-dasharray="4" />
+              <line x1="50" y1="240" x2="550" y2="240" stroke="var(--border-light)" />
+
+              <!-- Game 1: Cyberpunk 2077 -->
+              <g class="chart-group" data-game="cyberpunk">
+                <text x="50" y="32" class="chart-label">Cyberpunk 2077</text>
+                <!-- Windows Bar -->
+                <rect x="50" y="45" width="290" height="18" rx="4" class="bar-win" />
+                <text x="350" y="58" class="bar-text">58 FPS (Windows)</text>
+                <!-- CachyOS Bar -->
+                <rect x="50" y="68" width="320" height="18" rx="4" class="bar-cachy" />
+                <text x="380" y="81" class="bar-text accent-text-fill">64 FPS (CachyOS +10.3%)</text>
+              </g>
+
+              <!-- Game 2: God of War Ragnarok -->
+              <g class="chart-group" data-game="godofwar">
+                <text x="50" y="102" class="chart-label">God of War Ragnarok</text>
+                <!-- Windows Bar -->
+                <rect x="50" y="115" width="360" height="18" rx="4" class="bar-win" />
+                <text x="420" y="128" class="bar-text">72 FPS (Windows)</text>
+                <!-- CachyOS Bar -->
+                <rect x="50" y="138" width="390" height="18" rx="4" class="bar-cachy" />
+                <text x="450" y="151" class="bar-text accent-text-fill">78 FPS (CachyOS +8.3%)</text>
+              </g>
+
+              <!-- Game 3: Counter-Strike 2 -->
+              <g class="chart-group" data-game="cs2">
+                <text x="50" y="172" class="chart-label">Counter-Strike 2 (CS2)</text>
+                <!-- Windows Bar -->
+                <rect x="50" y="185" width="440" height="18" rx="4" class="bar-win" />
+                <text x="495" y="198" class="bar-text">240 FPS (Windows)</text>
+                <!-- CachyOS Bar -->
+                <rect x="50" y="208" width="480" height="18" rx="4" class="bar-cachy" />
+                <text x="510" y="221" class="bar-text accent-text-fill">260 FPS (CachyOS +8.3%)</text>
+              </g>
+
+              <!-- X Axis Labels -->
+              <text x="50" y="260" class="axis-label">0%</text>
+              <text x="300" y="260" class="axis-label" text-anchor="middle">50%</text>
+              <text x="550" y="260" class="axis-label" text-anchor="end">100% Performance Index</text>
+            </svg>
           </div>
         </div>
 
@@ -315,6 +367,115 @@
             <a href="https://github.com/flightlessmango/MangoHud" target="_blank" rel="noreferrer" class="btn-secondary">
               <span>MangoHud Repository</span>
             </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: VRAM & Context Calculator -->
+      <section id="vram-calculator" class="content-section">
+        <h2>Local VRAM &amp; Context Calculator <span class="heading-accent">Hardware Fit Analysis</span></h2>
+        <p>Estimate GPU memory utilization for running local models and configure optimal context windows without triggering OOM swap locks.</p>
+
+        <div class="calculator-card">
+          <div class="calculator-inputs">
+            <h3>Model Configuration</h3>
+            <p class="config-desc">Specify parameters and precision values to calculate direct memory allocation rates.</p>
+            
+            <div class="vram-presets-wrapper" style="margin-bottom: 1.25rem;">
+              <span class="vram-presets-title" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); display: block; margin-bottom: 0.5rem; font-weight: 600;">Quick Presets</span>
+              <div class="vram-presets" style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                <span class="vram-preset-pill" data-model="8" data-quant="4.5" data-context="8192">Llama 3 8B (Q4)</span>
+                <span class="vram-preset-pill" data-model="8" data-quant="8.5" data-context="16384">Llama 3 8B (Q8)</span>
+                <span class="vram-preset-pill" data-model="32" data-quant="4.5" data-context="32768">DeepSeek 32B (Q4)</span>
+                <span class="vram-preset-pill" data-model="70" data-quant="4.5" data-context="8192">Llama 3 70B (Q4)</span>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="vram-model">Model Parameter Size</label>
+              <select id="vram-model" class="calc-select">
+                <option value="8" selected>Llama 3 / Mistral (8B Parameters)</option>
+                <option value="14">Qwen 2.5 (14B Parameters)</option>
+                <option value="32">Qwen 2.5 / DeepSeek (32B Parameters)</option>
+                <option value="70">Llama 3 (70B Parameters)</option>
+                <option value="0">Custom Parameter Size...</option>
+              </select>
+              <input type="number" id="vram-custom-size" class="calc-input" placeholder="Enter billions of parameters (e.g. 7)" style="display: none; margin-top: 0.5rem; width: 100%;">
+            </div>
+
+            <div class="form-group">
+              <label for="vram-quant">Quantization Bit Level</label>
+              <select id="vram-quant" class="calc-select">
+                <option value="4.5" selected>Q4_K_M (4-bit Medium - Recommended)</option>
+                <option value="5.5">Q5_K_M (5-bit Medium - High Fidelity)</option>
+                <option value="8.5">Q8_0 (8-bit - Near Lossless)</option>
+                <option value="16">FP16 (16-bit - Lossless / Unquantized)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="vram-context" class="slider-label-row">
+                <span>Target Context Window</span>
+                <span id="vram-context-value" class="slider-val">8,192 tokens</span>
+              </label>
+              <input type="range" id="vram-context" min="2048" max="131072" step="2048" value="8192" class="calc-slider">
+              <div class="slider-ticks">
+                <span>2k</span>
+                <span>32k</span>
+                <span>64k</span>
+                <span>96k</span>
+                <span>128k</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="calculator-results">
+            <h3>Calculated VRAM Requirements</h3>
+            <div class="result-metrics">
+              <div class="result-metric-item">
+                <span class="metric-desc">Model Weights Size</span>
+                <span id="calc-weights-val" class="metric-num">0.00 GB</span>
+              </div>
+              <div class="result-metric-item">
+                <span class="metric-desc">KV Cache Overhead</span>
+                <span id="calc-cache-val" class="metric-num">0.00 GB</span>
+              </div>
+              <div class="result-metric-item highlight-metric">
+                <span class="metric-desc">Total Estimated VRAM</span>
+                <span id="calc-total-val" class="metric-num">0.00 GB</span>
+              </div>
+            </div>
+
+            <div class="progress-bar-container">
+              <div class="progress-bar-bg">
+                <div id="calc-progress-bar" class="progress-bar" style="width: 0%;"></div>
+              </div>
+              <div class="progress-labels">
+                <span>0 GB</span>
+                <span class="mid-label">16 GB (RTX 4080)</span>
+                <span>24 GB (RTX 4090)</span>
+              </div>
+            </div>
+
+            <!-- VRAM Segmented Diagram -->
+            <div class="vram-diagram-container" style="margin-top: 1.5rem;">
+              <h4>VRAM Allocation Breakdown</h4>
+              <div class="vram-diagram-bar">
+                <div id="diagram-weights" class="vram-segment segment-weights" style="width: 0%;"></div>
+                <div id="diagram-cache" class="vram-segment segment-cache" style="width: 0%;"></div>
+                <div id="diagram-free" class="vram-segment segment-free" style="width: 100%;"></div>
+              </div>
+              <div class="vram-diagram-legend" style="display: flex; gap: 1rem; margin-top: 0.5rem; justify-content: space-between; flex-wrap: wrap;">
+                <span class="legend-item"><span class="legend-dot segment-weights-bg"></span>Weights: <span id="lbl-diag-weights">0GB</span></span>
+                <span class="legend-item"><span class="legend-dot segment-cache-bg"></span>KV Cache: <span id="lbl-diag-cache">0GB</span></span>
+                <span class="legend-item"><span class="legend-dot segment-free-bg"></span>System Free: <span id="lbl-diag-free">24GB</span></span>
+              </div>
+            </div>
+
+            <div class="recommendation-panel">
+              <h4>Hardware Suitability</h4>
+              <p id="calc-recommendation">Select variables to calculate suitability...</p>
+            </div>
           </div>
         </div>
       </section>
@@ -401,6 +562,75 @@ Environment="OLLAMA_NUM_PARALLEL=2"</code></pre>
         </div>
       </section>
 
+      <!-- Section: Multi-GPU & Context Tuning -->
+      <section id="multi-gpu" class="content-section">
+        <h2>Multi-GPU &amp; Context Tuning <span class="heading-accent">Advanced Large Language Model Scaling</span></h2>
+        <p>Distribute model parameters and activation pipelines across multiple GPUs and customize runtime environment parameters to maximize memory utilization efficiency.</p>
+
+        <div class="steps-timeline">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h3>Configure Device Target Visibility</h3>
+              <p>For systems with multiple graphics cards, control device distribution using environment variables. By default, Ollama will load model segments across all visible devices. Force target cards using <code>CUDA_VISIBLE_DEVICES</code> (NVIDIA) or <code>ROCR_VISIBLE_DEVICES</code> (AMD):</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Device Isolation Shell Override</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code># Limit Ollama target usage to GPU 0 and GPU 1
+export CUDA_VISIBLE_DEVICES=0,1
+
+# For AMD ROCm targets
+export ROCR_VISIBLE_DEVICES=0,1</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h3>Tuning Context Sizes inside Custom Modelfiles</h3>
+              <p>Ollama defaults to a 2,048 token context for many models. To leverage modern 32k or 128k context windows, build a custom model config mapping the desired context token size directly:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Ollama Custom Modelfile Configuration</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code># Create a file named Modelfile:
+FROM hermes3:8b
+
+# Override context window parameter to 32k tokens
+PARAMETER num_ctx 32768
+
+# Customize generation temperature constraints
+PARAMETER temperature 0.7</code></pre>
+              </div>
+              <p style="margin-top: 0.5rem;">Compile the custom config with: <code>ollama create hermes3-32k -f Modelfile</code></p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h3>System Kernel Cache Optimizations</h3>
+              <p>When running massive inference pipelines, keep memory throughput fluid. Prevent caching locks by tuning Arch Linux's kernel virtual memory dirty page controls:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Sysctl Memory Configuration (/etc/sysctl.d/99-ai-mem.conf)</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code># Maintain high system page availability for streaming tokens
+vm.dirty_ratio = 10
+vm.dirty_background_ratio = 5
+vm.vfs_cache_pressure = 50</code></pre>
+              </div>
+              <p style="margin-top: 0.5rem;">Apply settings immediately using: <code>sudo sysctl --system</code></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Section: Windows VM Manager Setup -->
       <section id="vm-setup" class="content-section">
         <h2>Windows on Virt-Manager <span class="heading-accent">QEMU/KVM Near-Native Performance</span></h2>
@@ -470,6 +700,159 @@ sudo systemctl enable --now libvirtd.service</code></pre>
         </div>
       </section>
 
+      <!-- Section: Containerized GPU Workspaces -->
+      <section id="docker-setup" class="content-section">
+        <h2>Containerized GPU Workspaces <span class="heading-accent">Docker CUDA &amp; ROCm Setup</span></h2>
+        <p>Run rootless, hardware-accelerated containers for AI workloads on CachyOS, preserving system security and clean package boundaries.</p>
+
+        <div class="calculator-card">
+          <!-- Setup configuration controls -->
+          <div class="calculator-inputs">
+            <h3>Docker Runtime Configurator</h3>
+            <p class="config-desc">Generate optimized script commands to prepare your Docker engine for direct hardware access based on your GPU vendor.</p>
+            
+            <div class="form-group">
+              <label>Select Target GPU Runtime</label>
+              <div class="radio-group" style="grid-template-columns: 1fr 1fr; gap: 0.5rem; display: grid;">
+                <label class="radio-label">
+                  <input type="radio" name="docker-gpu" value="nvidia" checked>
+                  <span>NVIDIA (CUDA Toolkit)</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="docker-gpu" value="amd">
+                  <span>AMD (ROCm Runtime)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="console-box" style="margin-top: 1.5rem;">
+              <div class="console-header">
+                <span>Docker Setup Shell Commands</span>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="console-copy-btn" id="docker-copy-btn">Copy Script</button>
+                  <button class="console-copy-btn" id="docker-download-btn">Download</button>
+                </div>
+              </div>
+              <pre><code id="docker-script-code"># Initializing Docker setup script...</code></pre>
+            </div>
+          </div>
+
+          <!-- Docker Compose Boilerplates -->
+          <div class="calculator-results" style="padding-top: 0;">
+            <h3>Workspace Orchestration</h3>
+            <p class="section-desc">Toggle tabs below to copy pre-configured <code>docker-compose.yml</code> templates with GPU offloading blocks mapped correctly for CachyOS.</p>
+
+            <div class="tabs-container">
+              <div class="tab-header">
+                <button class="tab-btn active" data-tab="tab-webui">Ollama + Open WebUI</button>
+                <button class="tab-btn" data-tab="tab-comfyui">ComfyUI (Stable Diffusion)</button>
+                <button class="tab-btn" data-tab="tab-standalone">Ollama Standalone</button>
+              </div>
+
+              <div class="tab-content">
+                <!-- Tab: Open WebUI -->
+                <div id="tab-webui" class="tab-content-panel active">
+                  <div class="code-box">
+                    <div class="code-header">
+                      <span>docker-compose.yml</span>
+                      <button class="copy-btn">Copy</button>
+                    </div>
+                    <pre><code>services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    volumes:
+      - open-webui_data:/app/backend/data
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+  open-webui_data:</code></pre>
+                  </div>
+                </div>
+
+                <!-- Tab: ComfyUI -->
+                <div id="tab-comfyui" class="tab-content-panel">
+                  <div class="code-box">
+                    <div class="code-header">
+                      <span>docker-compose.yml</span>
+                      <button class="copy-btn">Copy</button>
+                    </div>
+                    <pre><code>services:
+  comfyui:
+    image: yanwk/comfyui:latest-gpu
+    container_name: comfyui
+    ports:
+      - "8188:8188"
+    volumes:
+      - ./comfyui_data:/home/user/ComfyUI
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped</code></pre>
+                  </div>
+                </div>
+
+                <!-- Tab: Standalone -->
+                <div id="tab-standalone" class="tab-content-panel">
+                  <div class="code-box">
+                    <div class="code-header">
+                      <span>docker-compose.yml</span>
+                      <button class="copy-btn">Copy</button>
+                    </div>
+                    <pre><code>services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama-standalone
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_standalone:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  ollama_standalone:</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Section: Maintenance & Snapshots -->
       <section id="maintenance" class="content-section">
         <h2>Maintenance &amp; Snapshot Recovery <span class="heading-accent">Rolling Release Safety</span></h2>
@@ -506,6 +889,122 @@ sudo timeshift --create --comments "Pre-upgrade snapshot"</code></pre>
               <span>Timeshift Documentation</span>
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Low-Latency PipeWire Audio -->
+      <section id="audio-tuning" class="content-section">
+        <h2>Low-Latency PipeWire Audio <span class="heading-accent">Optimizations for Real-Time Voice Agents</span></h2>
+        <p>Minimize response latency for local automated speech-to-text (STT) and text-to-speech (TTS) engines by tuning Arch Linux's PipeWire audio pipeline.</p>
+
+        <div class="steps-timeline">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h3>Tuning PipeWire Clock Quantum</h3>
+              <p>To reduce audio processing latency, configure PipeWire's default quantum parameters. Create a system override configuration mapping the buffers to lower latency values (e.g. 128 frames at 48kHz):</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>PipeWire Config Override (/etc/pipewire/pipewire.conf.d/99-latency.conf)</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code># Append to custom PipeWire daemon overrides
+context.properties = {
+    default.clock.quantum       = 128
+    default.clock.min-quantum   = 64
+    default.clock.max-quantum   = 512
+    default.clock.rate          = 48000
+}</code></pre>
+              </div>
+              <p style="margin-top: 0.5rem;">Apply changes by restarting the user-space audio service: <code>systemctl --user restart pipewire.service pipewire-pulse.service</code></p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h3>Virtual Audio Loopback Setup</h3>
+              <p>For AI voice agents that monitor or intercept application audio, set up a persistent virtual audio loopback sink. This allows routing desktop audio channels directly to the agent's voice parser:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Virtual Sink Setup Commands</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code># Route audio outputs through dynamic virtual pipelines
+pactl load-module module-null-sink sink_name=Virtual_AI_Sink sink_properties=device.description=Virtual_AI_Loopback
+
+# Map playback loopback channels
+pw-loopback -m '[ FL FR ]' --capture Virtual_AI_Sink:monitor --playback FL,FR</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Custom CachyOS ISO Profile Builder -->
+      <section id="iso-builder" class="content-section">
+        <h2>Custom CachyOS ISO Profile Builder <span class="heading-accent">Fleet-Wide AI Workspace Deployment</span></h2>
+        <p>Compile custom installation media pre-configured with GPU runtimes, Ollama, development tools, and low-latency kernels using the Arch Linux <code>archiso</code> toolkit.</p>
+
+        <div class="steps-timeline">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h3>Initialize CachyOS ISO Build Profiles</h3>
+              <p>Install the Arch Linux iso builder toolchain and fetch the CachyOS custom profile structures from the official build repository:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Terminal Commands</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code># Install build package dependencies
+sudo pacman -S archiso git --needed
+
+# Clone CachyOS official iso profiles
+git clone https://github.com/cachyos/cachyos-archiso.git
+cd cachyos-archiso/cachyos-desktop</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h3>Inject Local AI Packages &amp; Services</h3>
+              <p>Append your target AI dev toolchain packages directly to the profile package manifest file. This guarantees they are baked into the ISO kernel:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Manifest Appendix (packages.x86_64)</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code># Append directly to cachyos-archiso/cachyos-desktop/packages.x86_64:
+ollama-cuda
+python-pip
+python-virtualenv
+docker
+docker-compose
+git-lfs</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h3>Enable Ollama on ISO Boot</h3>
+              <p>To start the Ollama inference server automatically when booting the live installation media, add a systemd symlink trigger inside the profile customization hooks:</p>
+              <div class="code-box">
+                <div class="code-header">
+                  <span>Customization Script hook (ai-hook.sh)</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <pre><code># Create custom execution symlinks inside the local configuration structure
+ln -sf /usr/lib/systemd/system/ollama.service \
+       cachyos-desktop/airootfs/etc/systemd/system/multi-user.target.wants/ollama.service</code></pre>
+              </div>
+              <p style="margin-top: 0.5rem;">Compile the final optimized bootable ISO image by running: <code>sudo ./build.sh -v</code></p>
+            </div>
           </div>
         </div>
       </section>
@@ -554,6 +1053,16 @@ sudo timeshift --create --comments "Pre-upgrade snapshot"</code></pre>
             </div>
             <p class="skill-text">Tracks execution footprints across RAM memory channels, CPU thread workloads, active swap pools, and GPU performance profiles.</p>
             
+            <!-- Interactive Telemetry Canvas -->
+            <div class="telemetry-dashboard-wrapper" style="margin: 1rem 0; border: 1px solid var(--border-light); border-radius: 8px; padding: 0.5rem; background: var(--bg-console); position: relative; overflow: hidden; height: 110px;">
+              <div class="telemetry-labels" style="position: absolute; top: 8px; left: 8px; font-family: var(--font-sans); font-size: 0.65rem; color: var(--text-dim); display: flex; gap: 0.8rem; z-index: 2;">
+                <span>CPU: <span id="tele-cpu-pct" style="color: var(--accent-indigo); font-weight:600;">0%</span></span>
+                <span>VRAM: <span id="tele-vram-pct" style="color: var(--accent-green); font-weight:600;">0%</span></span>
+                <span>Inference: <span id="tele-tps" style="color:#f59e0b; font-weight:600;">0.0 t/s</span></span>
+              </div>
+              <canvas id="telemetry-canvas" width="320" height="90" style="width: 100%; height: 100%; display: block;"></canvas>
+            </div>
+
             <div class="skill-triggers">
               <h5>Trigger Phrases</h5>
               <div class="trigger-labels">
@@ -589,9 +1098,20 @@ sudo timeshift --create --comments "Pre-upgrade snapshot"</code></pre>
       <section id="faq" class="content-section">
         <h2>Troubleshooting &amp; FAQ <span class="heading-accent">System Architecture Guides</span></h2>
         
+        <div class="faq-filter-bar" style="margin-bottom: 1.5rem;">
+          <input type="text" id="faq-search" class="calc-input" placeholder="Search troubleshooting guides..." style="margin-bottom: 0.75rem; width: 100%;">
+          <div class="faq-tags" id="faq-tags-container" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <span class="faq-tag active" data-tag="all">All Issues</span>
+            <span class="faq-tag" data-tag="gpu">GPU &amp; Ollama</span>
+            <span class="faq-tag" data-tag="vm">Virt-Manager</span>
+            <span class="faq-tag" data-tag="audio">PipeWire Audio</span>
+            <span class="faq-tag" data-tag="kernel">Kernel &amp; Boot</span>
+          </div>
+        </div>
+
         <div class="faq-holder">
           
-          <div class="faq-block">
+          <div class="faq-block" data-tags="kernel">
             <button class="faq-trigger">
               <span>What is the recovery path for a black screen after running system updates?</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -608,7 +1128,7 @@ sudo reboot</code></pre>
             </div>
           </div>
 
-          <div class="faq-block">
+          <div class="faq-block" data-tags="gpu">
             <button class="faq-trigger">
               <span>Why is the local Hermes Agent timing out on Ollama request returns?</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -623,7 +1143,7 @@ sudo reboot</code></pre>
             </div>
           </div>
 
-          <div class="faq-block">
+          <div class="faq-block" data-tags="gpu">
             <button class="faq-trigger">
               <span>Ollama process runs entirely on host CPU, leaving the GPU idle. How to solve?</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -639,7 +1159,7 @@ sudo reboot</code></pre>
             </div>
           </div>
 
-          <div class="faq-block">
+          <div class="faq-block" data-tags="vm">
             <button class="faq-trigger">
               <span>Windows installer does not detect any storage drive during VM setup. How to fix?</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -656,7 +1176,7 @@ sudo reboot</code></pre>
             </div>
           </div>
 
-          <div class="faq-block">
+          <div class="faq-block" data-tags="vm">
             <button class="faq-trigger">
               <span>"This PC can't run Windows 11" system validation error inside Virt-Manager. How to bypass?</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -673,7 +1193,7 @@ sudo reboot</code></pre>
             </div>
           </div>
 
-          <div class="faq-block">
+          <div class="faq-block" data-tags="vm">
             <button class="faq-trigger">
               <span>No network adapter or ethernet internet connection detected inside the VM. How to fix?</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -691,7 +1211,7 @@ sudo reboot</code></pre>
             </div>
           </div>
 
-          <div class="faq-block">
+          <div class="faq-block" data-tags="vm kernel">
             <button class="faq-trigger">
               <span>Error: "Failed to connect to socket libvirt-sock: Permission denied" when starting Virt-Manager. How to fix?</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -728,6 +1248,14 @@ sudo systemctl restart libvirtd</code></pre>
       </div>
     </div>
   </footer>
+
+  <!-- Global Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Floating Back to Top Button -->
+  <button id="back-to-top-btn" class="back-to-top-btn" aria-label="Back to Top">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+  </button>
 
   <!-- Script -->
   <script src="app.js"></script>
