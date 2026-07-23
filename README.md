@@ -7,41 +7,32 @@ A technical documentation website for setting up and optimizing **CachyOS** with
 ## What's Inside
 
 ### Interactive System Configurator
-Select your GPU vendor (NVIDIA/AMD/Intel/CPU-only), processor instruction set (x86-64-v3 or v4), and primary workload — the configurator generates a tailored shell script with the correct Ollama package, systemd overrides, and driver configurations. Performance metrics (latency reduction, throughput boost) update in real time.
+Select your GPU vendor (NVIDIA/AMD/Intel/CPU-only), processor instruction set (x86-64-v3 or v4), and primary workload — the configurator generates a tailored shell script with the correct Ollama package, systemd overrides, and driver configurations. Performance metrics (latency reduction, throughput boost) update in real time. Features a **Dynamic Script Downloader** to download generated setup scripts directly.
 
-### OS Architecture Breakdown
-Explains why CachyOS outperforms generic Linux distributions for local AI workloads:
-- **x86-64-v3/v4 target compilation** — packages built with `-O3`, AVX2/AVX-512, and FMA flags
-- **BORE CPU scheduler** — optimized interactive process priority for responsive desktops under heavy inference loads
-- **ZRAM with ZSTD** — transparent RAM compression to prevent disk swap stalls when models exceed physical memory
-- **Under 1.5 GB boot overhead** — minimal kernel packaging leaves more RAM/VRAM for model parameters
+### Interactive VRAM & Context Calculator
+Select model parameters (8B, 14B, 32B, 70B, Custom), quantization bit levels, and target context length to calculate VRAM overhead for weights and KV cache. Displays color-coded safety indicators and a **Segmented VRAM Allocation Diagram** outlining system headroom relative to a 24GB RTX 4090.
 
-### Gaming Benchmarks
-Side-by-side FPS comparison table (CachyOS vs Windows 11) across Cyberpunk 2077, Baldur's Gate 3, Elden Ring, and CS2, with an inline SVG performance graph.
+### Containerized AI Workspace (Docker Setup)
+Step-by-step optimization guide and automated script builder for GPU-accelerated Docker containers (CUDA / ROCm) on Arch Linux. Contains pre-configured tabs to copy `docker-compose.yml` boilerplates for Open WebUI, ComfyUI, and Ollama.
 
-### Advanced Performance Tuning
-Documented system-level optimizations:
-- Custom kernel parameters (`vm.swappiness`, `vm.vfs_cache_pressure`, `net.core.default_qdisc`)
-- I/O scheduler selection (mq-deadline, kyber, BFQ)
-- Package cache management with `paccache`
-- Timeshift snapshot scheduling
+### OS Architecture & Multi-GPU Tuning
+Explains optimizations such as x86-64-v3/v4 target compilation, BORE CPU scheduler, and ZRAM. Offers advanced setup guides for:
+- **Multi-GPU Isolation** (`CUDA_VISIBLE_DEVICES`)
+- **Custom Context Configurations** (`num_ctx` in Modelfiles)
+- **Kernel Dirty Page Allocation** (`vm.dirty_ratio`, etc.)
 
 ### Windows VM Setup (QEMU/KVM)
-Step-by-step guide for running Windows 10/11 inside Virt-Manager on CachyOS:
-1. Installing `qemu-full`, `libvirt`, `virt-manager`, and `virtio-win`
-2. Enabling `libvirtd` and configuring user group permissions
-3. Creating a VM with VirtIO disk bus, VirtIO NIC, UEFI OVMF firmware, and virtual TPM 2.0
-4. Loading VirtIO storage drivers during Windows installation
+Comprehensive setup details for running virtualized Windows environments inside Virt-Manager with VirtIO SCSI storage, UEFI Secure Boot, vTPM 2.0 emulator devices, and driver mounts.
+
+### Low-Latency Audio & Custom ISOs
+- **PipeWire quantum overrides** (`default.clock.quantum = 128`) and virtual loopback audio sinks for voice agents.
+- **Custom CachyOS ISO compilation** using `cachyos-archiso` profiles preloaded with CUDA, pip packages, and startup scripts.
 
 ### Custom Agent Skills
-Documentation for extending the Hermes Agent with custom automation skills — file structure, trigger patterns, and action scripts.
+Detailed specification and structure sheets for registering host automation skills (e.g. system info inspections, resource monitoring) inside the Hermes Agent workspace. Includes a **Live Telemetry Dashboard Canvas** drawing animated wave tracks of CPU, VRAM, and token inference rates.
 
-### Troubleshooting FAQ
-Expandable accordion covering common issues:
-- Ollama running on CPU instead of GPU
-- `HSA_OVERRIDE_GFX_VERSION` for AMD consumer GPUs
-- Flash Attention and parallel inference configuration
-- Windows VM: missing storage drives, network adapters, TPM requirements, and libvirt permission errors
+### Troubleshooting FAQ with Search
+Includes a **Live Search & Tag Filter** to instantly filter troubleshooting accordion cards (e.g. GPU, Virt-Manager, PipeWire, Kernel) by category and text query.
 
 ---
 
@@ -50,12 +41,10 @@ Expandable accordion covering common issues:
 | Layer | Technology |
 |-------|-----------|
 | Structure | Semantic HTML5 |
-| Styling | Vanilla CSS (custom properties, grid, flexbox) |
-| Logic | Vanilla JavaScript (no frameworks, no build step) |
+| Styling | Vanilla CSS (custom variables, grids, flexbox layouts, keyframe animations) |
+| Logic | Vanilla JavaScript (no frameworks, no build step, HTML5 Canvas, SVG animation) |
 | Fonts | [Inter](https://fonts.google.com/specimen/Inter) + [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) |
-| Icons | Inline SVG (no icon library dependencies) |
-
-Zero external JS dependencies. No bundler. No Node.js required.
+| Icons | Inline SVG (no external library dependencies) |
 
 ---
 
@@ -70,27 +59,16 @@ python3 -m http.server 8080
 # Then open http://localhost:8080
 ```
 
-Or use any alternative:
-
-```bash
-# Node.js
-npx serve .
-
-# PHP
-php -S localhost:8080
-```
-
 ---
 
 ## File Structure
 
 ```
 .
-├── index.html          # Main page — all sections and content
-├── styles.css          # Design system — variables, grid layouts, animations
-├── app.js              # Configurator logic, syntax highlighter, FAQ accordion
-└── assets/
-    └── fps_benchmark_graph.svg   # Gaming performance comparison chart
+├── index.html          # Main page — layout containers, SVGs, FAQ, and inputs
+├── styles.css          # Design system — variables, dark/light themes, animations, media queries
+├── app.js              # State manager — configurators, VRAM calculator, FAQ search, canvas loops
+└── assets/             # SVG logo and dashboard assets
 ```
 
 ---
@@ -98,21 +76,8 @@ php -S localhost:8080
 ## Features
 
 - **Dark/Light theme toggle** with `localStorage` persistence
-- **Dynamic shell syntax highlighting** — comments, commands, packages, strings, and variables are color-coded in the configurator console
-- **Scroll spy sidebar** — active section tracking as you scroll
-- **Clipboard copy** with visual feedback on code blocks and the configurator script
-- **Responsive layout** — sidebar collapses on smaller screens, grids reflow to single columns
-- **SEO optimized** — proper meta tags, semantic heading hierarchy, descriptive title
-
----
-
-## Contributing
-
-Pull requests welcome. If you find an error in the documentation, a broken layout, or want to add a new section, feel free to open an issue or PR.
-
----
-
-## License
-
-This project is open source. See the original guide repository for license details:  
-[a-collection-of-tweaks-and-notes-from-my-cachyos-journey](https://github.com/NishantJLU/a-collection-of-tweaks-and-notes-from-my-cachyos-journey)
+- **Global Toast Notification Manager** sliding copy confirmations into view
+- **Dynamic shell syntax highlighting** in configurator screens
+- **Scroll spy navigation** with a **Sliding Indicator vertical line** tracking sidebar anchors
+- **Floating "Back to Top" navigation shortcut** triggering smooth page returns
+- **Responsive design** fully optimized for mobile, tablet, and ultra-widescreen monitors
